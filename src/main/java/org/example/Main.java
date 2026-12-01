@@ -47,7 +47,7 @@ void main() {
 }
 
 private void stampaPokemon(Pokemon p) {
-    String tipo1 = !p.types().isEmpty() ? p.types().get(0).type().name() : "nessuno";
+    String tipo1 = p.types().get(0).type().name();
     String tipo2 = p.types().size() > 1 ? p.types().get(1).type().name() : null;
 
     println("ID: " + p.id());
