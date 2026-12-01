@@ -10,11 +10,13 @@ import java.net.http.HttpResponse;
 
 public class API {
     private final String urlBase = "https://pokeapi.co/api/v2/";
-    private HttpClient client;
+    private final HttpClient client;
+    private final Gson gson;
 
     private static API instance = null;
     private API() {
         client = HttpClient.newHttpClient();
+        gson = new Gson();
     }
 
     public static API getInstance() {
@@ -24,17 +26,20 @@ public class API {
     }
 
     public Pokemon getPokemonByName(String name) throws IOException, InterruptedException {
+        String query = name.trim().toLowerCase();
+
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
-                .uri(URI.create(urlBase + "pokemon/" + name))
+                .uri(URI.create(urlBase + "pokemon/" + query))
                 .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
+        if (response.statusCode() == 404) {
+            return null;
+        }
         if (response.statusCode() != 200)
             throw new IOException("Errore " +  response.statusCode());
-
-        Gson gson = new Gson();
 
         return gson.fromJson(response.body(), Pokemon.class);
     }
